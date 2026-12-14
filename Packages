@@ -1,0 +1,14 @@
+Package: fpython
+Version: 3.0
+Architecture: all
+Maintainer: GIGA Team
+Depends: python
+Section: interpreters
+Priority: optional
+Filename: fpython_3.0_all.deb
+Size: 6172
+MD5sum: 1b0fbf636c12716f86fce5089543887e
+SHA256: b76076b9cafc434df59d459f9af415040f37a7b9c6ed4bf7c31543dec2d5f8cc
+Description: GIGA Persian Python programming language
+ Persian programming interface for Python on Termux.
+
