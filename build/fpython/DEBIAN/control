@@ -1,0 +1,9 @@
+Package: fpython
+Version: 3.0
+Architecture: all
+Maintainer: GIGA Team
+Depends: python
+Section: interpreters
+Priority: optional
+Description: GIGA Persian Python programming language
+ Persian programming interface for Python on Termux.

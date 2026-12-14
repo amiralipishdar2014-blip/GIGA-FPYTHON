@@ -1,0 +1,733 @@
+#!/usr/bin/env python3
+# GIGA PERSIAN PYTHON 3.0
+# Persian-to-Python translator
+
+import sys
+import os
+import io
+import re
+import code
+import json
+import time
+import math
+import random
+import pathlib
+import datetime
+import statistics
+import collections
+import itertools
+import functools
+import operator
+import string
+import textwrap
+import tokenize
+import traceback
+import keyword
+import builtins
+import argparse
+import importlib
+import subprocess
+import threading
+import asyncio
+import concurrent.futures
+import hashlib
+import base64
+import csv
+import sqlite3
+import urllib.request
+import urllib.parse
+import urllib.error
+import socket
+import shutil
+import tempfile
+import platform
+import inspect
+import typing
+import dataclasses
+import enum
+import re as regex
+import xml.etree.ElementTree as xml
+import logging
+import argparse as arguments
+import unittest
+import pprint
+import pickle
+import gzip
+import zipfile
+import tarfile
+import fnmatch
+import glob
+import difflib
+import decimal
+import fractions
+import secrets
+import uuid
+import queue
+import multiprocessing
+import contextlib
+import copy
+import weakref
+import gc
+import sysconfig
+import locale
+import calendar
+import heapq
+import bisect
+import array
+import struct
+import codecs
+import io as stream
+import warnings
+import tracemalloc
+import cProfile
+import pstats
+import dis
+import ast
+import symtable
+import token
+import token as tokens
+import keyword as keywords
+
+VERSION = "3.0"
+
+# =========================================================
+# GIGA PERSIAN LANGUAGE DICTIONARY
+# =========================================================
+
+WORDS = {
+
+# ---------------- PYTHON KEYWORDS ----------------
+
+"اگر": "if",
+"وگرنه": "else",
+"وگرنه_اگر": "elif",
+"برای": "for",
+"در": "in",
+"تا": "range",
+"تابع": "def",
+"برگردان": "return",
+"کلاس": "class",
+"تلاش": "try",
+"بجز": "except",
+"بالاخره": "finally",
+"ایجاد_خطا": "raise",
+"با": "with",
+"متوقف": "break",
+"ادامه": "continue",
+"عبور": "pass",
+"حذف": "del",
+"تأیید": "assert",
+"واردکن": "import",
+"از": "from",
+"به_عنوان": "as",
+"جهانی": "global",
+"غیرمحلی": "nonlocal",
+"ناهمزمان": "async",
+"منتظر": "await",
+"بازده": "yield",
+"لامبدا": "lambda",
+"همان": "is",
+"و": "and",
+"یا": "or",
+"نه": "not",
+"درست": "True",
+"نادرست": "False",
+"هیچ": "None",
+
+# ---------------- BUILT-IN FUNCTIONS ----------------
+
+"چاپ": "print",
+"ورودی": "input",
+"طول": "len",
+"بازه": "range",
+"نوع": "type",
+"شناسه": "id",
+"کمک": "help",
+"نمایش": "repr",
+"رشته": "str",
+"عدد": "int",
+"اعشاری": "float",
+"مختلط": "complex",
+"بولی": "bool",
+"فهرست": "list",
+"تاپل": "tuple",
+"مجموعه": "set",
+"مجموعه_ثابت": "frozenset",
+"دیکشنری": "dict",
+"بایت": "bytes",
+"بایت_آرایه": "bytearray",
+"حافظه": "memoryview",
+"مجموع": "sum",
+"کمینه": "min",
+"بیشینه": "max",
+"مطلق": "abs",
+"توان": "pow",
+"گرد": "round",
+"تقسیم": "divmod",
+"همه": "all",
+"هرکدام": "any",
+"مرتب": "sorted",
+"معکوس": "reversed",
+"شمارش": "enumerate",
+"زیپ": "zip",
+"نقشه": "map",
+"فیلتر": "filter",
+"بازکردن": "open",
+"اجرا": "exec",
+"ارزیابی": "eval",
+"کامپایل": "compile",
+"وضعیت": "vars",
+"ویژگی": "super",
+"صفت": "property",
+"ثابت": "staticmethod",
+"کلاسی": "classmethod",
+"خود": "self",
+"سازنده": "object",
+"قابل_فراخوانی": "callable",
+"قابل_تکرار": "iter",
+"بعدی": "next",
+"قالب": "format",
+"کدگذاری": "ord",
+"نویسه": "chr",
+"حساب": "hash",
+"دریافت": "getattr",
+"تنظیم": "setattr",
+"حذف_ویژگی": "delattr",
+"دارای_ویژگی": "hasattr",
+"نمونه": "isinstance",
+"زیرکلاس": "issubclass",
+"فضای_نام": "globals",
+"فضای_محلی": "locals",
+"فایل_ورودی": "input",
+"فایل_خروجی": "print",
+"فراخوانی": "callable",
+
+# ---------------- DATA STRUCTURES ----------------
+
+"افزودن": "append",
+"گسترش": "extend",
+"درج": "insert",
+"برداشتن": "pop",
+"پاکسازی": "clear",
+"کپی": "copy",
+"شمار": "count",
+"پیداکن": "index",
+"مرتبسازی": "sort",
+"معکوسسازی": "reverse",
+"کلیدها": "keys",
+"مقادیر": "values",
+"آیتمها": "items",
+"بهروزکردن": "update",
+"دریافت_مقدار": "get",
+"تنظیم_پیشفرض": "setdefault",
+"حذف_کلید": "pop",
+"اتحاد": "union",
+"اشتراک": "intersection",
+"تفاضل": "difference",
+"تفاضل_متقارن": "symmetric_difference",
+"زیرمجموعه": "issubset",
+"فوقمجموعه": "issuperset",
+"اشتراک_دارد": "isdisjoint",
+
+# ---------------- STRING METHODS ----------------
+
+"بزرگ": "upper",
+"کوچک": "lower",
+"بزرگ_اول": "capitalize",
+"عنوان": "title",
+"تاگل": "swapcase",
+"جایگزین": "replace",
+"جدا": "split",
+"جداکن": "join",
+"حذف_فاصله": "strip",
+"حذف_چپ": "lstrip",
+"حذف_راست": "rstrip",
+"شروع_میشود": "startswith",
+"تمام_میشود": "endswith",
+"پیدا": "find",
+"جستجو": "index",
+"شمارش_متن": "count",
+"فقط_عدد": "isdigit",
+"فقط_حرف": "isalpha",
+"حروف_و_عدد": "isalnum",
+"فقط_فاصله": "isspace",
+"فقط_کوچک": "islower",
+"فقط_بزرگ": "isupper",
+"تراز": "center",
+"چپچین": "ljust",
+"راستچین": "rjust",
+"پرکن": "zfill",
+"پیشوند_حذف": "removeprefix",
+"پسوند_حذف": "removesuffix",
+"ترجمه": "translate",
+"جدول_ترجمه": "maketrans",
+
+# ---------------- FILE OPERATIONS ----------------
+
+"مسیر": "Path",
+"پوشه": "mkdir",
+"فهرست_فایلها": "listdir",
+"نام_فایل": "basename",
+"مسیر_پوشه": "dirname",
+"وجود_دارد": "exists",
+"فایل_است": "isfile",
+"پوشه_است": "isdir",
+"حذف_فایل": "remove",
+"تغییرنام": "rename",
+"جابجایی": "move",
+"کپی_فایل": "copyfile",
+"کپی_درخت": "copytree",
+"حجم": "getsize",
+"زمان_تغییر": "getmtime",
+"مسیر_مطلق": "abspath",
+"مسیر_واقعی": "realpath",
+"ساخت_پوشه": "makedirs",
+"حذف_پوشه": "rmdir",
+"حذف_درخت": "rmtree",
+"موقت": "TemporaryDirectory",
+
+# ---------------- MATH ----------------
+
+"ریاضی": "math",
+"جذر": "sqrt",
+"سینوس": "sin",
+"کسینوس": "cos",
+"تانژانت": "tan",
+"درجه": "degrees",
+"رادیان": "radians",
+"لگاریتم": "log",
+"لگاریتم_دهدهی": "log10",
+"فاکتوریل": "factorial",
+"کف": "floor",
+"سقف": "ceil",
+"پی": "pi",
+"ای": "e",
+"بی_نهایت": "inf",
+"نان": "nan",
+
+# ---------------- RANDOM ----------------
+
+"تصادفی": "random",
+"عدد_تصادفی": "randint",
+"انتخاب_تصادفی": "choice",
+"انتخاب_چندگانه": "choices",
+"نمونه_تصادفی": "sample",
+"بههمریختن": "shuffle",
+"بذر": "seed",
+"تصادفی_شناور": "uniform",
+
+# ---------------- DATE AND TIME ----------------
+
+"زمان": "time",
+"تاریخ": "date",
+"تاریخ_و_زمان": "datetime",
+"امروز": "today",
+"اکنون": "now",
+"خواب": "sleep",
+"تایمر": "Timer",
+"تقویم": "calendar",
+"سال": "year",
+"ماه": "month",
+"روز": "day",
+"ساعت": "hour",
+"دقیقه": "minute",
+"ثانیه": "second",
+
+# ---------------- JSON / CSV / DATABASE ----------------
+
+"جیسون": "json",
+"رمزگذاری_جیسون": "dumps",
+"خواندن_جیسون": "loads",
+"خواندن_جیسون_فایل": "load",
+"نوشتن_جیسون_فایل": "dump",
+"سی_اس_وی": "csv",
+"پایگاه_داده": "sqlite3",
+"اتصال": "connect",
+"اجرا_اسکیوال": "execute",
+"واکشی": "fetchall",
+"واکشی_یکی": "fetchone",
+"ثبت": "commit",
+"بازگردانی": "rollback",
+"بستن": "close",
+
+# ---------------- NETWORK ----------------
+
+"شبکه": "socket",
+"درخواست": "request",
+"آدرس": "url",
+"بازکردن_آدرس": "urlopen",
+"رمزگذاری_آدرس": "urlencode",
+"رمزگشایی_آدرس": "unquote",
+"دریافت_آیپی": "gethostbyname",
+"نام_میزبان": "gethostname",
+"پورت": "port",
+"سرور": "server",
+"مشتری": "client",
+
+# ---------------- SECURITY / HASH ----------------
+
+"هش": "hashlib",
+"رمزنگاری": "sha256",
+"رمزنگاری_۵۱۲": "sha512",
+"رمزنگاری_۲۵۶": "sha256",
+"کدگذاری_۶۴": "b64encode",
+"رمزگشایی_۶۴": "b64decode",
+"شناسه_تصادفی": "uuid",
+"توکن_امن": "token_hex",
+
+# ---------------- SYSTEM ----------------
+
+"سیستم": "sys",
+"سیستم_عامل": "platform",
+"فرایند": "process",
+"اجرای_فرایند": "run",
+"دستور": "subprocess",
+"متغیرهای_محیطی": "environ",
+"محیط": "getenv",
+"خروج": "exit",
+"نسخه": "version",
+"آرگومانها": "argv",
+"مسیرهای_پایتون": "path",
+
+# ---------------- THREADING ----------------
+
+"نخ": "threading",
+"قفل": "Lock",
+"صف": "queue",
+"چندنخی": "Thread",
+"پردازش_همزمان": "Process",
+"پردازش_چندگانه": "multiprocessing",
+"وظیفه": "Task",
+"همزمان": "concurrent",
+"ناهمزمانی": "asyncio",
+"منتظر_همه": "gather",
+"ایجاد_وظیفه": "create_task",
+
+# ---------------- LOGGING ----------------
+
+"گزارش": "logging",
+"ثبت_اطلاعات": "info",
+"ثبت_هشدار": "warning",
+"ثبت_خطا": "error",
+"ثبت_بحرانی": "critical",
+"ثبت_اشکالزدایی": "debug",
+
+# ---------------- REGEX ----------------
+
+"عبارت_منظم": "re",
+"جایگزینی_منظم": "sub",
+"جستجوی_منظم": "search",
+"تطبیق_منظم": "match",
+"یافتن_همه": "findall",
+"تقسیم_منظم": "split",
+"کامپایل_منظم": "compile",
+
+# ---------------- COLLECTIONS ----------------
+
+"شمارنده": "Counter",
+"دیکشنری_پیشفرض": "defaultdict",
+"صف_دوطرفه": "deque",
+"زنجیره": "ChainMap",
+"ترکیب": "chain",
+"تکرارکننده": "repeat",
+"جایگشت": "permutations",
+"ترکیبها": "combinations",
+"محصول": "product",
+
+# ---------------- DECORATORS ----------------
+
+"دکوراتور": "decorator",
+"دادهکلاس": "dataclass",
+"شمارشگر": "enum",
+"زمینه": "contextmanager",
+"مدیریت_زمینه": "contextlib",
+
+}
+
+# =========================================================
+# TRANSLATOR
+# =========================================================
+
+def translate(source):
+    output = []
+
+    generator = tokenize.generate_tokens(
+        io.StringIO(source).readline
+    )
+
+    for item in generator:
+
+        if item.type == tokenize.NAME:
+            translated = WORDS.get(item.string)
+
+            if translated:
+                item = item._replace(
+                    string=translated
+                )
+
+        output.append(item)
+
+    return tokenize.untokenize(output)
+
+
+# =========================================================
+# ERROR HANDLER
+# =========================================================
+
+ERRORS = {
+    "SyntaxError": "خطای نوشتاری در کد",
+    "NameError": "نام متغیر یا تابع پیدا نشد",
+    "TypeError": "نوع داده نامعتبر است",
+    "ValueError": "مقدار واردشده نامعتبر است",
+    "IndexError": "شماره خانه خارج از محدوده است",
+    "KeyError": "کلید موردنظر پیدا نشد",
+    "ZeroDivisionError": "تقسیم بر صفر مجاز نیست",
+    "FileNotFoundError": "فایل پیدا نشد",
+    "PermissionError": "دسترسی به فایل یا منبع مجاز نیست",
+    "ImportError": "کتابخانه یا بخش موردنظر پیدا نشد",
+    "ModuleNotFoundError": "کتابخانه نصب نشده است",
+    "AttributeError": "ویژگی یا متد موردنظر وجود ندارد",
+    "AssertionError": "شرط تأیید برقرار نیست",
+    "IndentationError": "تورفتگی کد اشتباه است",
+    "TabError": "استفاده از Tab و فاصله ناسازگار است",
+    "OverflowError": "عدد از محدوده قابل محاسبه خارج شد",
+    "MemoryError": "حافظه کافی نیست",
+    "TimeoutError": "زمان اجرای عملیات تمام شد",
+    "ConnectionError": "ارتباط شبکه برقرار نشد",
+}
+
+def show_error(error, filename):
+
+    print("\n" + "=" * 50)
+    print("خطای GIGA PERSIAN PYTHON")
+    print("=" * 50)
+
+    name = type(error).__name__
+
+    print("نوع خطا:", ERRORS.get(name, name))
+    print("توضیحات:", str(error))
+
+    if isinstance(error, SyntaxError):
+        print("شماره خط:", error.lineno)
+        print("ستون:", error.offset)
+
+    print("فایل:", filename)
+    print("=" * 50)
+
+
+# =========================================================
+# EXECUTION ENGINE
+# =========================================================
+
+def execute(source, filename, arguments=None):
+
+    try:
+
+        translated = translate(source)
+
+        compiled = compile(
+            translated,
+            filename,
+            "exec"
+        )
+
+        namespace = {
+            "__name__": "__main__",
+            "__file__": filename,
+            "__package__": None,
+        }
+
+        if arguments is not None:
+            sys.argv = [filename] + arguments
+
+        exec(compiled, namespace)
+
+        return 0
+
+    except SystemExit as error:
+
+        if isinstance(error.code, int):
+            return error.code
+
+        return 0
+
+    except Exception as error:
+
+        show_error(error, filename)
+
+        return 1
+
+
+# =========================================================
+# FILE ENGINE
+# =========================================================
+
+def run_file(filename, arguments):
+
+    if not os.path.isfile(filename):
+
+        print("فایل پیدا نشد:", filename)
+
+        return 1
+
+    try:
+
+        with tokenize.open(filename) as file:
+            source = file.read()
+
+        return execute(
+            source,
+            filename,
+            arguments
+        )
+
+    except Exception as error:
+
+        show_error(error, filename)
+
+        return 1
+
+
+# =========================================================
+# INTERACTIVE CONSOLE
+# =========================================================
+
+def interactive():
+
+    print("""
+╔══════════════════════════════════════════╗
+║          GIGA PERSIAN PYTHON             ║
+║                VERSION 3.0               ║
+║             محیط برنامه‌نویسی فارسی     ║
+╚══════════════════════════════════════════╝
+
+برای خروج بنویس: خروج
+""")
+
+    console = code.InteractiveConsole()
+
+    while True:
+
+        try:
+
+            line = input("گیگا >>> ")
+
+            if line.strip() in ("خروج", "بستن"):
+                break
+
+            translated = translate(line)
+
+            console.push(translated)
+
+        except KeyboardInterrupt:
+
+            print("\nعملیات لغو شد")
+
+            console.resetbuffer()
+
+        except EOFError:
+
+            break
+
+        except Exception as error:
+
+            show_error(error, "<console>")
+
+
+# =========================================================
+# HELP
+# =========================================================
+
+def show_help():
+
+    print("""
+GIGA PERSIAN PYTHON 3.0
+
+اجرای فایل:
+    fpython file.fp
+
+اجرای کد:
+    fpython -c "چاپ('سلام')"
+
+محیط تعاملی:
+    fpython
+
+نمایش نسخه:
+    fpython --version
+
+نمایش راهنما:
+    fpython --help
+
+امکانات:
+    شرط‌ها
+    حلقه‌ها
+    توابع
+    کلاس‌ها
+    ارث‌بری
+    مدیریت خطا
+    کتابخانه‌ها
+    فایل‌ها
+    شبکه
+    ریاضی
+    تاریخ و زمان
+    JSON
+    CSV
+    SQLite
+    برنامه‌نویسی ناهمزمان
+    چندنخی
+    چندپردازشی
+    عبارت‌های منظم
+    ساختارهای داده
+    دکوراتورها
+    Generator
+""")
+
+
+# =========================================================
+# MAIN
+# =========================================================
+
+def main():
+
+    args = sys.argv[1:]
+
+    if not args:
+
+        interactive()
+
+        return 0
+
+    if args[0] in ("--version", "-v"):
+
+        print("GIGA PERSIAN PYTHON", VERSION)
+
+        return 0
+
+    if args[0] in ("--help", "-h"):
+
+        show_help()
+
+        return 0
+
+    if args[0] == "-c":
+
+        if len(args) < 2:
+
+            print("کدی برای اجرا وارد نشده است")
+
+            return 1
+
+        return execute(
+            args[1],
+            "<کد مستقیم>"
+        )
+
+    return run_file(
+        args[0],
+        args[1:]
+    )
+
+
+if __name__ == "__main__":
+
+    sys.exit(main())
